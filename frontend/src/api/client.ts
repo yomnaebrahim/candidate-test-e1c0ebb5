@@ -31,10 +31,26 @@ export interface TimesheetEntry {
   id: number
   contract: number
   contract_id: number
+  contract_detail: {
+    id: number
+    company: Company
+    freelancer: FreelancerProfile
+    daily_rate: string
+    start_date: string
+    end_date: string
+    status: 'active' | 'closed'
+  } | null
   date: string
   hours: string
   status: 'draft' | 'submitted' | 'approved' | 'rejected'
   rejection_reason: string | null
+}
+
+export interface PaginatedResponse<T> {
+  count: number
+  next: string | null
+  previous: string | null
+  results: T[]
 }
 
 export interface BillingRunResult {
@@ -43,10 +59,18 @@ export interface BillingRunResult {
   status: string
 }
 
-export interface Invoice {
-  id: string | number
-  [key: string]: unknown
+export interface InvoiceListItem {
+  id: number
+  month: string
+  company_name: string
+  freelancer_name: string
+  total_amount: string
+  email_sent_at: string | null
+  created_at: string
 }
+
+// Alias kept for billing detail responses (lines field added by InvoiceDetail locally)
+export type Invoice = InvoiceListItem
 
 export interface WebhookEndpoint {
   id: string | number

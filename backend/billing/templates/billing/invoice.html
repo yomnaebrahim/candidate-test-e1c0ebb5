@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page {
+    size: A4;
+    margin: 2cm 2.5cm;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Liberation Sans', Arial, sans-serif;
+    font-size: 10pt;
+    color: #1a1a2e;
+    line-height: 1.5;
+  }
+
+  /* ── Header ── */
+  .header {
+    border-bottom: 3px solid #4f46e5;
+    padding-bottom: 16px;
+    margin-bottom: 28px;
+  }
+
+  .header-top {
+    display: table;
+    width: 100%;
+  }
+
+  .header-left {
+    display: table-cell;
+    vertical-align: bottom;
+  }
+
+  .header-right {
+    display: table-cell;
+    text-align: right;
+    vertical-align: bottom;
+  }
+
+  .company-name {
+    font-size: 18pt;
+    font-weight: bold;
+    color: #4f46e5;
+    letter-spacing: -0.3px;
+  }
+
+  .invoice-label {
+    font-size: 22pt;
+    font-weight: bold;
+    color: #1a1a2e;
+    letter-spacing: 2px;
+  }
+
+  .invoice-id {
+    font-size: 10pt;
+    color: #6b7280;
+    margin-top: 2px;
+  }
+
+  /* ── Meta grid ── */
+  .meta {
+    display: table;
+    width: 100%;
+    margin-bottom: 28px;
+  }
+
+  .meta-block {
+    display: table-cell;
+    width: 50%;
+    vertical-align: top;
+    padding-right: 20px;
+  }
+
+  .meta-block:last-child { padding-right: 0; text-align: right; }
+
+  .meta-label {
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #9ca3af;
+    margin-bottom: 3px;
+  }
+
+  .meta-value {
+    font-size: 10.5pt;
+    font-weight: bold;
+    color: #1a1a2e;
+  }
+
+  .meta-sub {
+    font-size: 9pt;
+    color: #6b7280;
+  }
+
+  /* ── Period banner ── */
+  .period-banner {
+    background: #f0f0ff;
+    border-left: 4px solid #4f46e5;
+    padding: 10px 14px;
+    margin-bottom: 24px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .period-banner .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.8px; color: #6b7280; }
+  .period-banner .value { font-size: 11pt; font-weight: bold; color: #4f46e5; }
+
+  /* ── Line items table ── */
+  table.lines {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+  }
+
+  table.lines thead tr {
+    background: #4f46e5;
+    color: #ffffff;
+  }
+
+  table.lines thead th {
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: bold;
+  }
+
+  table.lines thead th.right { text-align: right; }
+
+  table.lines tbody tr { border-bottom: 1px solid #e5e7eb; }
+  table.lines tbody tr:nth-child(even) { background: #f9fafb; }
+
+  table.lines tbody td {
+    padding: 7px 10px;
+    font-size: 9.5pt;
+    color: #374151;
+  }
+
+  table.lines tbody td.right { text-align: right; }
+  table.lines tbody td.mono { font-family: 'Liberation Mono', 'Courier New', monospace; }
+
+  /* ── Totals ── */
+  .totals {
+    width: 260px;
+    margin-left: auto;
+    border-top: 2px solid #e5e7eb;
+  }
+
+  .totals-row {
+    display: table;
+    width: 100%;
+    padding: 5px 0;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  .totals-row.grand {
+    border-bottom: none;
+    border-top: 2px solid #4f46e5;
+    margin-top: 4px;
+    padding-top: 8px;
+  }
+
+  .totals-label {
+    display: table-cell;
+    font-size: 9pt;
+    color: #6b7280;
+  }
+
+  .totals-value {
+    display: table-cell;
+    text-align: right;
+    font-size: 9pt;
+    color: #1a1a2e;
+    font-weight: bold;
+  }
+
+  .totals-row.grand .totals-label {
+    font-size: 11pt;
+    font-weight: bold;
+    color: #1a1a2e;
+  }
+
+  .totals-row.grand .totals-value {
+    font-size: 13pt;
+    color: #4f46e5;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 40px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 8pt;
+    color: #9ca3af;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="header-left">
+      <div class="company-name">{{ invoice.company.name }}</div>
+      <div class="meta-sub">{{ invoice.company.billing_email }}</div>
+    </div>
+    <div class="header-right">
+      <div class="invoice-label">INVOICE</div>
+      <div class="invoice-id"># {{ invoice.pk }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="meta">
+  <div class="meta-block">
+    <div class="meta-label">Billed to</div>
+    <div class="meta-value">{{ invoice.freelancer.name }}</div>
+    <div class="meta-sub">{{ invoice.freelancer.user.email }}</div>
+  </div>
+  <div class="meta-block">
+    <div class="meta-label">Issue date</div>
+    <div class="meta-value">{{ invoice.created_at|date:"j F Y" }}</div>
+  </div>
+</div>
+
+<div class="period-banner">
+  <div class="label">Billing period</div>
+  <div class="value">{{ invoice.month|date:"F Y" }}</div>
+</div>
+
+<table class="lines">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th class="right">Hours</th>
+      <th class="right">Daily rate</th>
+      <th class="right">Amount</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for line in invoice.lines.all %}
+    <tr>
+      <td>{{ line.date|date:"j M Y" }}</td>
+      <td class="right">{{ line.hours }}h</td>
+      <td class="right mono">£{{ line.daily_rate }}/day</td>
+      <td class="right mono">£{{ line.amount }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="totals">
+  <div class="totals-row">
+    <span class="totals-label">Subtotal</span>
+    <span class="totals-value">£{{ invoice.total_amount }}</span>
+  </div>
+  <div class="totals-row grand">
+    <span class="totals-label">Total due</span>
+    <span class="totals-value">£{{ invoice.total_amount }}</span>
+  </div>
+</div>
+
+<div class="footer">
+  Generated by the billing platform &middot; {{ invoice.month|date:"F Y" }}
+</div>
+
+</body>
+</html>

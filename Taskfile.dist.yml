@@ -14,10 +14,22 @@ tasks:
       - uv run python manage.py seed
 
   test:
+    desc: Run the backend and frontend test suites.
+    cmds:
+      - task: test:backend
+      - task: test:frontend
+
+  test:backend:
     desc: Run the backend test suite.
     dir: backend
     cmds:
       - uv run pytest
+
+  test:frontend:
+    desc: Run the frontend test suite.
+    dir: frontend
+    cmds:
+      - pnpm test
 
   backend:
     desc: Start the backend development server.

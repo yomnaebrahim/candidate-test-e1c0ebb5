@@ -26,6 +26,10 @@
 
             # Utilities
             go-task
+
+            # Redis CLI — for inspecting the broker queue during development.
+            # The broker itself runs in Docker (see docker-compose.yml).
+            redis
           ];
 
           shellHook = ''

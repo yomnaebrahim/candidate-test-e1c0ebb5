@@ -5,6 +5,12 @@ import { fetchContract } from '../api/contracts'
 import { createTimesheetEntry } from '../api/timesheets'
 import { useAuth } from '../hooks/useAuth'
 
+const localDateToday = () => {
+  const d = new Date()
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
+  return d.toISOString().slice(0, 10)
+}
+
 export default function SubmitHours() {
   const { id } = useParams<{ id: string }>()
   const numId = Number(id)
@@ -12,7 +18,7 @@ export default function SubmitHours() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
+  const [date, setDate] = useState(localDateToday())
   const [hours, setHours] = useState('8')
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -27,7 +33,7 @@ export default function SubmitHours() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['timesheets', { contract: numId }] })
       setSuccessMsg(`Entry for ${date} submitted.`)
-      setDate(new Date().toISOString().slice(0, 10))
+      setDate(localDateToday())
       setHours('8')
       setErrorMsg(null)
     },
@@ -95,6 +101,7 @@ export default function SubmitHours() {
             id="date"
             type="date"
             value={date}
+            max={localDateToday()}
             onChange={(e) => setDate(e.target.value)}
             required
             className="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"

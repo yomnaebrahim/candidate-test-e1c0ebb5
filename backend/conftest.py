@@ -2,6 +2,19 @@ import datetime
 from decimal import Decimal
 
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def _celery_eager(settings):
+    # Run tasks synchronously in tests so on_commit hooks are exercised without
+    # a real broker. EAGER_PROPAGATES is intentionally omitted: with it on,
+    # self.retry() raises out of Django's on_commit stack and kills the request.
+    # Without it, Celery catches MaxRetriesExceededError internally after
+    # max_retries attempts and returns normally — which is the correct behaviour
+    # to test (invoice survives, email_sent_at stays None).
+    settings.CELERY_TASK_ALWAYS_EAGER = True
+
+
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient

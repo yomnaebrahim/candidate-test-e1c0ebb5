@@ -2,7 +2,53 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { fetchContracts } from '../api/contracts'
 import { StatusBadge } from '../components/StatusBadge'
+import { DataTable, Column } from '../components/DataTable'
 import { useAuth } from '../hooks/useAuth'
+import { Contract } from '../api/client'
+
+const columns: Column<Contract>[] = [
+  {
+    key: 'freelancer',
+    header: 'Freelancer',
+    cellClassName: 'px-4 py-3 font-medium text-slate-800',
+    cell: (c) => c.freelancer.name,
+  },
+  {
+    key: 'company',
+    header: 'Company',
+    cellClassName: 'px-4 py-3 text-slate-600',
+    cell: (c) => c.company.name,
+  },
+  {
+    key: 'daily_rate',
+    header: 'Daily rate',
+    cellClassName: 'px-4 py-3 text-slate-600',
+    cell: (c) => `£${Number(c.daily_rate).toFixed(2)}`,
+  },
+  {
+    key: 'period',
+    header: 'Period',
+    cellClassName: 'px-4 py-3 text-slate-500',
+    cell: (c) => `${c.start_date} – ${c.end_date}`,
+  },
+  {
+    key: 'status',
+    header: 'Status',
+    cellClassName: 'px-4 py-3',
+    cell: (c) => <StatusBadge status={c.status} />,
+  },
+  {
+    key: 'actions',
+    header: '',
+    headerClassName: 'px-4 py-3',
+    cellClassName: 'px-4 py-3 text-right',
+    cell: (c) => (
+      <Link to={`/contracts/${c.id}`} className="text-indigo-600 hover:text-indigo-800 font-medium">
+        View →
+      </Link>
+    ),
+  },
+]
 
 function ContractsHeader({ isAdmin }: { isAdmin: boolean }) {
   return (
@@ -51,43 +97,7 @@ export default function ContractList() {
   return (
     <div>
       <ContractsHeader isAdmin={isAdmin} />
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b border-slate-200">
-            <tr>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">Freelancer</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">Company</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">Daily rate</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">Period</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">Status</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {data.map((contract) => (
-              <tr key={contract.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3 font-medium text-slate-800">{contract.freelancer.name}</td>
-                <td className="px-4 py-3 text-slate-600">{contract.company.name}</td>
-                <td className="px-4 py-3 text-slate-600">£{Number(contract.daily_rate).toFixed(2)}</td>
-                <td className="px-4 py-3 text-slate-500">
-                  {contract.start_date} – {contract.end_date}
-                </td>
-                <td className="px-4 py-3">
-                  <StatusBadge status={contract.status} />
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <Link
-                    to={`/contracts/${contract.id}`}
-                    className="text-indigo-600 hover:text-indigo-800 font-medium"
-                  >
-                    View →
-                  </Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable columns={columns} rows={data} rowKey={(c) => c.id} />
     </div>
   )
 }
